@@ -1,0 +1,24 @@
+{
+  "name": "highlightjs-cql",
+  "version": "1.0.0",
+  "description": "Cassandra Query Language (CQL) syntax highlighting for highlight.js",
+  "main": "src/cql.js",
+  "type": "module",
+  "scripts": {
+    "test": "node test/test.js"
+  },
+  "keywords": [
+    "highlight.js",
+    "highlightjs",
+    "cql",
+    "cassandra",
+    "syntax-highlighting"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "highlight.js": ">=10.7.0"
+  },
+  "devDependencies": {
+    "highlight.js": "^11.0.0"
+  }
+}

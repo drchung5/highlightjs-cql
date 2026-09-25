@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>highlightjs-cql demo</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-light.min.css">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; background: #fff; color: #1f2328; }
+    h1   { font-size: 1.2rem; margin-bottom: 0.25rem; }
+    h2   { font-size: 0.9rem; color: #57606a; font-weight: normal; margin: 2rem 0 0.4rem; }
+    pre  { margin: 0; border-radius: 6px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<h1>highlightjs-cql — live demo</h1>
+
+<h2>DDL — CREATE TABLE</h2>
+<pre><code class="language-cql">CREATE TABLE IF NOT EXISTS my_keyspace.users (
+    id          uuid        PRIMARY KEY,
+    name        text,
+    email       text,
+    age         int,
+    balance     decimal,
+    active      boolean,
+    created_at  timestamp,
+    tags        list&lt;text&gt;,
+    scores      map&lt;text, int&gt;,
+    UNIQUE_id   timeuuid
+) WITH CLUSTERING ORDER BY (name ASC)
+   AND COMPACT STORAGE
+   AND default_time_to_live = 86400;</code></pre>
+
+<h2>DDL — CREATE INDEX / MATERIALIZED VIEW</h2>
+<pre><code class="language-cql">CREATE INDEX idx_email ON my_keyspace.users (email);
+
+CREATE MATERIALIZED VIEW active_users AS
+    SELECT * FROM users
+    WHERE active IS NOT NULL AND id IS NOT NULL
+    PRIMARY KEY (active, id)
+    WITH CLUSTERING ORDER BY (id DESC);</code></pre>
+
+<h2>DDL — ALTER / DROP</h2>
+<pre><code class="language-cql">ALTER TABLE users ADD nickname varchar;
+ALTER TABLE users DROP nickname;
+
+DROP TABLE IF EXISTS old_table;
+DROP KEYSPACE IF EXISTS legacy;</code></pre>
+
+<h2>DML — SELECT</h2>
+<pre><code class="language-cql">SELECT id, name, writetime(name), ttl(name)
+FROM my_keyspace.users
+WHERE id = 550e8400-e29b-41d4-a716-446655440000
+  AND age &gt; 18
+ALLOW FILTERING
+LIMIT 100;</code></pre>
+
+<h2>DML — INSERT / UPDATE / DELETE</h2>
+<pre><code class="language-cql">INSERT INTO users (id, name, email)
+VALUES (uuid(), 'Alice', 'alice@example.com')
+USING TTL 3600 AND TIMESTAMP 1700000000000000;
+
+UPDATE users
+USING TTL 7200
+SET name = 'Bob', active = true
+WHERE id = :userId;
+
+DELETE name, email
+FROM users
+USING TIMESTAMP 1700000000000000
+WHERE id = ?;</code></pre>
+
+<h2>BATCH</h2>
+<pre><code class="language-cql">BEGIN UNLOGGED BATCH
+    INSERT INTO users (id, name) VALUES (uuid(), 'Carol');
+    UPDATE counters SET total = total + 1 WHERE key = 'hits';
+    DELETE FROM sessions WHERE user_id = 42;
+APPLY BATCH;</code></pre>
+
+<h2>UDF — User-Defined Function</h2>
+<pre><code class="language-cql">CREATE OR REPLACE FUNCTION my_keyspace.state_func (state int, val int)
+    CALLED ON NULL INPUT
+    RETURNS int
+    LANGUAGE java
+AS $$
+    return state + val;
+$$;
+
+CREATE AGGREGATE my_keyspace.sum_agg (int)
+    SFUNC   state_func
+    STYPE   int
+    INITCOND 0;</code></pre>
+
+<h2>cqlsh commands</h2>
+<pre><code class="language-cql">DESCRIBE TABLES;
+DESCRIBE TABLE users;
+SHOW VERSION;
+TRACING ON;
+CONSISTENCY QUORUM;
+COPY users (id, name) TO 'users.csv' WITH HEADER = TRUE;
+PAGING 50;
+EXIT;</code></pre>
+
+<h2>Comments &amp; literals</h2>
+<pre><code class="language-cql">-- single-line comment
+// also a single-line comment
+
+/* multi-line
+   block comment */
+
+SELECT * FROM t WHERE flag = true  -- boolean
+                  AND note  = null  -- null literal
+                  AND score = 3.14
+                  AND dur   = 1h30m -- duration
+                  AND hex   = 0xDEADBEEF;</code></pre>
+
+  <script type="module">
+    import hljs from 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/es/highlight.min.js';
+    import cql  from '../src/cql.js';
+
+    hljs.registerLanguage('cql', cql);
+    hljs.highlightAll();
+  </script>
+</body>
+</html>
