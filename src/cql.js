@@ -35,7 +35,7 @@ export default function cql(hljs) {
     'SUPERUSER',    'TABLE',        'TABLES',       'TIMESTAMP',
     'TO',           'TOKEN',        'TRUNCATE',     'TTL',
     'TYPE',         'TYPES',        'UNLOGGED',     'UPDATE',
-    'USE',          'USER',         'USING',
+    'USE',          'USING',
     'VALUES',       'VIEW',         'WHERE',        'WITH',
     'WRITETIME',
   ];
