@@ -67,7 +67,7 @@ SELECT id, name FROM my_keyspace.users WHERE active = true LIMIT 10;
 | Comments | `hljs-comment` | `-- …` `// …` `/* … */` |
 | Quoted identifiers | `hljs-variable` | `"myColumn"` `"MyTable"` |
 | Bind markers | `hljs-template-variable` | `:userId` `?` |
-| Qualified names | `hljs-title` | `keyspace.table` |
+| Table/keyspace names | `hljs-title` | `users` `keyspace.table` |
 | cqlsh commands | `hljs-meta` | `DESCRIBE` `TRACING` `CONSISTENCY` `COPY` `EXIT` |
 
 ## What is highlighted

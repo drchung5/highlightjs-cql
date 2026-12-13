@@ -35,7 +35,7 @@ export default function cql(hljs) {
     'SUPERUSER',    'TABLE',        'TABLES',       'TIMESTAMP',
     'TO',           'TOKEN',        'TRUNCATE',     'TTL',
     'TYPE',         'TYPES',        'UNLOGGED',     'UPDATE',
-    'USE',          'USER',         'USERS',        'USING',
+    'USE',          'USER',         'USING',
     'VALUES',       'VIEW',         'WHERE',        'WITH',
     'WRITETIME',
   ];
@@ -165,6 +165,19 @@ export default function cql(hljs) {
     ],
   };
 
+  // Table/keyspace references should win over keywords used as identifiers.
+  const TABLE_REFERENCE = {
+    className: 'title',
+    begin: /(?<=\b(?:FROM|INTO|UPDATE|USE|TRUNCATE|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|VIEW|INDEX|KEYSPACE|ON)\s+)[a-zA-Z_][a-zA-Z0-9_]*(?:\s*\.\s*[a-zA-Z_][a-zA-Z0-9_]*)*/i,
+    relevance: 0,
+  };
+
+  const USERS_KEYWORD = {
+    className: 'keyword',
+    begin: /(?<=\bLIST\s+)USERS\b/i,
+    relevance: 0,
+  };
+
   // -----------------------------------------------------------------
   // Language definition
   // -----------------------------------------------------------------
@@ -189,6 +202,8 @@ export default function cql(hljs) {
       UUID,
       BLOB,
       NUMBER,
+      USERS_KEYWORD,
+      TABLE_REFERENCE,
       FUNCTION_CALL,
       TYPE,
       BIND_MARKER,

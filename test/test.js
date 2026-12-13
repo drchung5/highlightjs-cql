@@ -47,9 +47,14 @@ function hl(code) {
 suite('Keywords', () => {
   const out = hl('SELECT * FROM users WHERE id = 1;');
   assert(out.includes('class="hljs-keyword"'), 'SELECT/FROM/WHERE are highlighted as keywords');
+  assert(out.includes('class="hljs-title">users</span>'), 'Table name is highlighted as an identifier');
+  assert(hl('LIST USERS;').includes('class="hljs-keyword">USERS</span>'), 'USERS remains highlighted in cqlsh commands');
 });
 
 suite('DDL — CREATE TABLE', () => {
+  const unqualified = hl('CREATE TABLE IF NOT EXISTS users (id int);');
+  assert(unqualified.includes('class="hljs-title">users</span>'), 'Unqualified table name is highlighted as an identifier');
+
   const code = `
     CREATE TABLE IF NOT EXISTS my_keyspace.users (
       id uuid PRIMARY KEY,
