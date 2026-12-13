@@ -47,13 +47,15 @@ function hl(code) {
 suite('Keywords', () => {
   const out = hl('SELECT * FROM users WHERE id = 1;');
   assert(out.includes('class="hljs-keyword"'), 'SELECT/FROM/WHERE are highlighted as keywords');
-  assert(out.includes('class="hljs-title">users</span>'), 'Table name is highlighted as an identifier');
-  assert(hl('LIST USERS;').includes('class="hljs-keyword">USERS</span>'), 'USERS remains highlighted in cqlsh commands');
+  assert(!out.includes('class="hljs-keyword">users</span>'), 'Table name is not highlighted as a keyword');
+  assert(!out.includes('class="hljs-title">users</span>'), 'Table name is not highlighted as a label');
+  assert(!hl('SELECT * FROM my_keyspace.users;').includes('class="hljs-title"'), 'Qualified table names are not highlighted as labels');
+  assert(hl('LIST USERS;').includes('class="hljs-keyword">USERS</span>'), 'USERS is highlighted as a keyword in cqlsh commands');
 });
 
 suite('DDL — CREATE TABLE', () => {
   const unqualified = hl('CREATE TABLE IF NOT EXISTS users (id int);');
-  assert(unqualified.includes('class="hljs-title">users</span>'), 'Unqualified table name is highlighted as an identifier');
+  assert(!unqualified.includes('class="hljs-keyword">users</span>'), 'Unqualified table name is not highlighted as a keyword');
 
   const code = `
     CREATE TABLE IF NOT EXISTS my_keyspace.users (
@@ -66,7 +68,7 @@ suite('DDL — CREATE TABLE', () => {
   const out = hl(code);
   assert(out.includes('class="hljs-keyword"'), 'DDL keywords highlighted');
   assert(out.includes('class="hljs-type"'),    'Column types highlighted');
-  assert(out.includes('class="hljs-title"'),   'Qualified name (my_keyspace.users) highlighted');
+  assert(!out.includes('class="hljs-title"'),  'Qualified table name is not highlighted as a label');
 });
 
 suite('DDL — CREATE INDEX / MATERIALIZED VIEW', () => {
@@ -97,6 +99,14 @@ suite('DML — UPDATE / DELETE', () => {
 
   const deleteOut = hl(`DELETE FROM users WHERE id = ?;`);
   assert(deleteOut.includes('class="hljs-template-variable"'), 'Positional bind marker ? highlighted');
+});
+
+suite('Lightweight transactions', () => {
+  const insertOut = hl('INSERT INTO users (id) VALUES (1) IF NOT EXISTS;');
+  assert(insertOut.includes('class="hljs-keyword">IF</span>'), 'IF NOT EXISTS condition is highlighted');
+
+  const updateOut = hl('UPDATE users SET value = 2 WHERE id = 1 IF value = 1;');
+  assert(updateOut.includes('class="hljs-keyword">IF</span>'), 'Conditional UPDATE IF is highlighted');
 });
 
 suite('BATCH', () => {

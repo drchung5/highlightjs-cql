@@ -165,16 +165,16 @@ export default function cql(hljs) {
     ],
   };
 
-  // Table/keyspace references should win over keywords used as identifiers.
+  // Consume relation names without assigning a highlight scope.
   const TABLE_REFERENCE = {
-    className: 'title',
     begin: /(?<=\b(?:FROM|INTO|UPDATE|USE|TRUNCATE|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|VIEW|INDEX|KEYSPACE|ON)\s+)[a-zA-Z_][a-zA-Z0-9_]*(?:\s*\.\s*[a-zA-Z_][a-zA-Z0-9_]*)*/i,
     relevance: 0,
   };
 
-  const USERS_KEYWORD = {
+  // USER/USERS remains a keyword outside relation-name positions.
+  const USER_KEYWORD = {
     className: 'keyword',
-    begin: /(?<=\bLIST\s+)USERS\b/i,
+    begin: /(?<!\b(?:FROM|INTO|UPDATE|USE|TRUNCATE|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|VIEW|INDEX|KEYSPACE|ON)\s+)USERS?\b/i,
     relevance: 0,
   };
 
@@ -202,17 +202,11 @@ export default function cql(hljs) {
       UUID,
       BLOB,
       NUMBER,
-      USERS_KEYWORD,
       TABLE_REFERENCE,
+      USER_KEYWORD,
       FUNCTION_CALL,
       TYPE,
       BIND_MARKER,
-      {
-        // Keyspace or table references:  keyspace.table
-        className: 'title',
-        begin: /\b[a-zA-Z_][a-zA-Z0-9_]*\s*\.\s*[a-zA-Z_][a-zA-Z0-9_]*\b/,
-        relevance: 0,
-      },
     ],
   };
 }
