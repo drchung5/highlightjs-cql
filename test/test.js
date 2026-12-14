@@ -55,6 +55,7 @@ suite('Keywords', () => {
 
 suite('DDL — CREATE TABLE', () => {
   const unqualified = hl('CREATE TABLE IF NOT EXISTS users (id int);');
+  assert(unqualified.includes('class="hljs-keyword">IF</span>'), 'IF NOT EXISTS is highlighted');
   assert(!unqualified.includes('class="hljs-keyword">users</span>'), 'Unqualified table name is not highlighted as a keyword');
 
   const code = `

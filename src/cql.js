@@ -167,7 +167,7 @@ export default function cql(hljs) {
 
   // Consume relation names without assigning a highlight scope.
   const TABLE_REFERENCE = {
-    begin: /(?<=\b(?:FROM|INTO|UPDATE|USE|TRUNCATE|TABLE(?:\s+IF\s+NOT\s+EXISTS)?|VIEW|INDEX|KEYSPACE|ON)\s+)[a-zA-Z_][a-zA-Z0-9_]*(?:\s*\.\s*[a-zA-Z_][a-zA-Z0-9_]*)*/i,
+    begin: /(?<=\b(?:(?:FROM|INTO|UPDATE|USE|TRUNCATE|TABLE(?!\s+IF\b)|VIEW|INDEX|KEYSPACE|ON)\s+|TABLE\s+IF\s+NOT\s+EXISTS\s+))[a-zA-Z_][a-zA-Z0-9_]*(?:\s*\.\s*[a-zA-Z_][a-zA-Z0-9_]*)*/i,
     relevance: 0,
   };
 
